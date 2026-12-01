@@ -172,7 +172,7 @@ fi
 echo ""
 echo "Reading lk_a..."
 echo "Please power off the device completely, then connect the USB cable and hold (Volume up + Volume down + Power)"
-read_retry "lk_a" ./antumbra -c r lk_a lk_a.img --da "$DA_FILE" -p "$PL_FILE"
+read_retry "lk_a" ./antumbra r lk_a lk_a.img --da "$DA_FILE" -p "$PL_FILE"
 cp -f lk_a.img lk_b.img >/dev/null 2>&1
 
 echo "Patching lk..."
@@ -231,27 +231,27 @@ if echo "$PATCH_OUTPUT" | grep -qi "Skipping cert bypass"; then
     echo ""
     echo "[1/4] Flashing preloader..."
     echo "Please power off the device completely, then connect the USB cable and hold (Volume up + Volume down + Power)"
-    flash_retry "preloader" ./antumbra -c w preloader "$BACKUP_PL" --da "$DA_FILE" -p "$PL_FILE"
+    flash_retry "preloader" ./antumbra w preloader "$BACKUP_PL" --da "$DA_FILE" -p "$PL_FILE"
 
     echo ""
     echo "[2/4] Flashing preloader_backup..."
     echo "If the device rebooted, please power it off again, then reconnect."
-    flash_retry "preloader_backup" ./antumbra -c w preloader_backup "$BACKUP_PL" --da "$DA_FILE" -p "$PL_FILE"
+    flash_retry "preloader_backup" ./antumbra w preloader_backup "$BACKUP_PL" --da "$DA_FILE" -p "$PL_FILE"
 
     echo ""
     echo "[3/4] Flashing lk_a..."
     echo "If the device rebooted, please power it off again, then reconnect."
-    flash_retry "lk_a" ./antumbra -c w lk_a "$SPOOF_RESTORE_LK_A" --da "$DA_FILE" -p "$PL_FILE"
+    flash_retry "lk_a" ./antumbra w lk_a "$SPOOF_RESTORE_LK_A" --da "$DA_FILE" -p "$PL_FILE"
 
     echo ""
     echo "[4/4] Flashing lk_b..."
     echo "If the device rebooted, please power it off again, then reconnect."
-    flash_retry "lk_b" ./antumbra -c w lk_b "$SPOOF_RESTORE_LK_B" --da "$DA_FILE" -p "$PL_FILE"
+    flash_retry "lk_b" ./antumbra w lk_b "$SPOOF_RESTORE_LK_B" --da "$DA_FILE" -p "$PL_FILE"
 
     echo ""
     echo "Formatting para partition..."
     echo "If the device rebooted, please power it off again, then reconnect."
-    flash_retry "para format" ./antumbra -c ft para --da "$DA_FILE" -p "$PL_FILE"
+    flash_retry "para format" ./antumbra ft para --da "$DA_FILE" -p "$PL_FILE"
 
     echo ""
     echo "[*] Device successfully restored to stock!"
@@ -306,12 +306,12 @@ fi
 echo ""
 echo "[1/2] Flashing lk_a..."
 echo "If the device rebooted, please power it off again, then reconnect."
-flash_retry "lk_a" ./antumbra -c w lk_a lk_patched.img --da "$DA_FILE" -p "$PL_FILE"
+flash_retry "lk_a" ./antumbra w lk_a lk_patched.img --da "$DA_FILE" -p "$PL_FILE"
 
 echo ""
 echo "[2/2] Flashing lk_b..."
 echo "If the device rebooted, please power it off again, then reconnect."
-flash_retry "lk_b" ./antumbra -c w lk_b lk_patched.img --da "$DA_FILE" -p "$PL_FILE"
+flash_retry "lk_b" ./antumbra w lk_b lk_patched.img --da "$DA_FILE" -p "$PL_FILE"
 echo ""
 echo ""
 echo "================================================================="
