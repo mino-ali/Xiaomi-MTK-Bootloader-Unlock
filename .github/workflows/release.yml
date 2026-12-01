@@ -1,0 +1,64 @@
+name: Build Release Archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (optional; leave empty to only upload a test zip artifact)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release name & version
+        id: meta
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+            CREATE_RELEASE="true"
+          elif [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+            CREATE_RELEASE="true"
+          else
+            TAG="test-${{ github.run_number }}"
+            CREATE_RELEASE="false"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "zip_name=Xiaomi-MTK-Bootloader-Unlock-${TAG}.zip" >> "$GITHUB_OUTPUT"
+          echo "create_release=$CREATE_RELEASE" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure Linux executable permissions
+        run: |
+          chmod +x Unlock-Linux.sh Restore/Restore-Linux.sh bin/antumbra
+
+      - name: Create release zip
+        run: |
+          zip -9 -r "${{ steps.meta.outputs.zip_name }}" . \
+            -x ".git/*" ".github/*" ".gitignore" "README.md"
+          unzip -v "${{ steps.meta.outputs.zip_name }}"
+
+      - name: Upload workflow artifact (test runs)
+        if: steps.meta.outputs.create_release == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.zip_name }}
+          path: ${{ steps.meta.outputs.zip_name }}
+
+      - name: Create Draft GitHub Release
+        if: steps.meta.outputs.create_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.tag }}
+          draft: true
+          generate_release_notes: false
+          files: ${{ steps.meta.outputs.zip_name }}

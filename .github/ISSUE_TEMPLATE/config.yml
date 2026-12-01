@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Device Compatibility ("Will this work on my phone?")
+    url: https://github.com/mino-ali/Xiaomi-MTK-Bootloader-Unlock/discussions/5
+    about: Check if your Xiaomi MediaTek device is supported or ask in Discussions. Do NOT open an issue for this.
+  - name: Success Reports (Share your working device)
+    url: https://github.com/mino-ali/Xiaomi-MTK-Bootloader-Unlock/discussions
+    about: Post a Discussion if the unlock worked on your device so others know it's tested! Do NOT open an issue for this.
+  - name: General Help & Questions
+    url: https://github.com/mino-ali/Xiaomi-MTK-Bootloader-Unlock/discussions
+    about: Ask setup, driver, or fastboot/BROM questions in Discussions.

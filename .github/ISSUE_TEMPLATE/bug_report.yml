@@ -1,0 +1,81 @@
+name: Bug Report
+description: Report a bug or error in the unlock/restore scripts (NOT for device support questions or success reports)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please only open an issue for actual script errors or bugs.
+        - **Asking if your device is supported?** Use [Discussions](https://github.com/mino-ali/Xiaomi-MTK-Bootloader-Unlock/discussions/5) instead.
+        - **Reporting that it worked?** Share it in [Discussions](https://github.com/mino-ali/Xiaomi-MTK-Bootloader-Unlock/discussions) instead.
+
+  - type: checkboxes
+    id: prechecks
+    attributes:
+      label: Pre-submission checklist
+      options:
+        - label: This is a script bug/error, NOT a "does it work on my device?" question or a success report.
+          required: true
+        - label: I confirmed my device uses a MediaTek SoC vulnerable to Kamakiri and has `lk` in its Fastboot ROM.
+          required: true
+        - label: I placed my device's exact `preloader_*.bin` and Download Agent (`*.bin`) inside the `bin/` folder.
+          required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device Model & Codename
+      description: e.g., Redmi Note 12 Pro 5G (ruby)
+      placeholder: Redmi Note 12 Pro 5G (ruby)
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: MIUI / HyperOS Version
+      description: Exact version currently installed on the device
+      placeholder: HyperOS 1.0.4.0.UMOMIXM
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 10 / 11
+        - Linux (Ubuntu / Debian)
+        - Linux (Arch / Manjaro)
+        - Linux (Fedora / RHEL)
+        - Other Linux
+    validations:
+      required: true
+
+  - type: dropdown
+    id: cert_mode
+    attributes:
+      label: Cert Bypass Mode Used
+      options:
+        - 1. override (default)
+        - 2. wrap
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Full Terminal Output
+      description: Copy and paste the full terminal output showing the error.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Briefly describe what went wrong and what you already tried.
+    validations:
+      required: true

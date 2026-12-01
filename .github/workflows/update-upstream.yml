@@ -14,47 +14,59 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout dev branch
         uses: actions/checkout@v4
+        with:
+          ref: dev
 
       - name: Fetch latest Penumbra binaries
+        id: fetch
         run: |
+          OLD_LINUX_SHA=$(sha256sum bin/antumbra | awk '{print $1}')
+          OLD_WIN_SHA=$(sha256sum bin/antumbra.exe | awk '{print $1}')
+
           echo "Fetching latest Antumbra binaries from shomykohai/penumbra..."
-          # Linux x86_64 binary
-          curl -f -sSL "https://github.com/shomykohai/penumbra/releases/latest/download/antumbra" -o bin/antumbra
-          chmod +x bin/antumbra
+          curl -f -sSL "https://github.com/shomykohai/penumbra/releases/latest/download/antumbra" -o /tmp/antumbra
+          curl -f -sSL "https://github.com/shomykohai/penumbra/releases/latest/download/antumbra.exe" -o /tmp/antumbra.exe
 
-          # Windows x86_64 binary
-          curl -f -sSL "https://github.com/shomykohai/penumbra/releases/latest/download/antumbra.exe" -o bin/antumbra.exe
+          NEW_LINUX_SHA=$(sha256sum /tmp/antumbra | awk '{print $1}')
+          NEW_WIN_SHA=$(sha256sum /tmp/antumbra.exe | awk '{print $1}')
 
-      - name: Check for modifications
-        id: git_status
-        run: |
-          git status --porcelain
-          if [ -n "$(git status --porcelain)" ]; then
+          echo "Linux SHA256: $OLD_LINUX_SHA -> $NEW_LINUX_SHA"
+          echo "Win   SHA256: $OLD_WIN_SHA -> $NEW_WIN_SHA"
+
+          if [ "$OLD_LINUX_SHA" != "$NEW_LINUX_SHA" ] || [ "$OLD_WIN_SHA" != "$NEW_WIN_SHA" ]; then
+            mv /tmp/antumbra bin/antumbra
+            chmod +x bin/antumbra
+            mv /tmp/antumbra.exe bin/antumbra.exe
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
           else
+            echo "Binaries are already identical to upstream latest."
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create Pull Request
-        if: steps.git_status.outputs.has_changes == 'true'
-        uses: peter-evans/create-pull-request@v6
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "chore(deps): update upstream antumbra binaries"
-          branch: "upstream-updates"
-          title: "🤖 Upstream Update: New Penumbra / Antumbra Detected"
-          body: |
-            ### Automated Upstream Update
+      - name: Commit and push to dev
+        if: steps.fetch.outputs.has_changes == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bin/antumbra bin/antumbra.exe
+          git commit -m "chore(deps): update upstream antumbra binaries"
+          git push origin dev
 
-            New releases were detected from upstream repository:
-            * **Antumbra (Linux)**: Updated `bin/antumbra` from [shomykohai/penumbra](https://github.com/shomykohai/penumbra/releases/latest).
-            * **Antumbra (Windows)**: Updated `bin/antumbra.exe` from [shomykohai/penumbra](https://github.com/shomykohai/penumbra/releases/latest).
+      - name: Create Pull Request (dev -> main)
+        if: steps.fetch.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXISTING_PR=$(gh pr list --base main --head dev --state open --json number --jq '.[0].number')
+          if [ -n "$EXISTING_PR" ]; then
+            echo "PR #$EXISTING_PR from dev to main is already open."
+            exit 0
+          fi
 
-            > [!NOTE]
-            > This Pull Request is on the separate `upstream-updates` branch.
-            > Pull this branch locally to test it on your device before merging to `main`!
-          labels: |
-            dependencies
-            upstream-update
+          gh pr create \
+            --base main \
+            --head dev \
+            --title "Upstream Update: New Penumbra / Antumbra Detected" \
+            --body $'Updated `bin/antumbra` and `bin/antumbra.exe` from shomykohai/penumbra.\n\nPull `dev` locally to test before merging.'
