@@ -95,44 +95,44 @@ if defined BACKUP_PL (
     echo.
     echo [1/4] Flashing preloader...
     echo Please power off the device completely, then connect the USB cable and hold (Volume up + Volume down + Power)
-    call :flash_retry "preloader" "antumbra -c w preloader %BACKUP_PL% --da %DA_FILE% -p %PL_FILE%"
+    call :flash_retry "preloader" "antumbra w preloader %BACKUP_PL% --da %DA_FILE% -p %PL_FILE%"
     if errorlevel 1 goto :error_exit
 
     echo.
     echo [2/4] Flashing preloader_backup...
     echo If the device rebooted, please power it off again, then reconnect.
-    call :flash_retry "preloader_backup" "antumbra -c w preloader_backup %BACKUP_PL% --da %DA_FILE% -p %PL_FILE%"
+    call :flash_retry "preloader_backup" "antumbra w preloader_backup %BACKUP_PL% --da %DA_FILE% -p %PL_FILE%"
     if errorlevel 1 goto :error_exit
 
     echo.
     echo [3/4] Flashing lk_a...
     echo If the device rebooted, please power it off again, then reconnect.
-    call :flash_retry "lk_a" "antumbra -c w lk_a %LK_A_TARGET% --da %DA_FILE% -p %PL_FILE%"
+    call :flash_retry "lk_a" "antumbra w lk_a %LK_A_TARGET% --da %DA_FILE% -p %PL_FILE%"
     if errorlevel 1 goto :error_exit
 
     echo.
     echo [4/4] Flashing lk_b...
     echo If the device rebooted, please power it off again, then reconnect.
-    call :flash_retry "lk_b" "antumbra -c w lk_b %LK_B_TARGET% --da %DA_FILE% -p %PL_FILE%"
+    call :flash_retry "lk_b" "antumbra w lk_b %LK_B_TARGET% --da %DA_FILE% -p %PL_FILE%"
     if errorlevel 1 goto :error_exit
 ) else (
     echo.
     echo [1/2] Flashing lk_a...
     echo Please power off the device completely, then connect the USB cable and hold (Volume up + Volume down + Power)
-    call :flash_retry "lk_a" "antumbra -c w lk_a %LK_A_TARGET% --da %DA_FILE% -p %PL_FILE%"
+    call :flash_retry "lk_a" "antumbra w lk_a %LK_A_TARGET% --da %DA_FILE% -p %PL_FILE%"
     if errorlevel 1 goto :error_exit
 
     echo.
     echo [2/2] Flashing lk_b...
     echo If the device rebooted, please power it off again, then reconnect.
-    call :flash_retry "lk_b" "antumbra -c w lk_b %LK_B_TARGET% --da %DA_FILE% -p %PL_FILE%"
+    call :flash_retry "lk_b" "antumbra w lk_b %LK_B_TARGET% --da %DA_FILE% -p %PL_FILE%"
     if errorlevel 1 goto :error_exit
 )
 
 echo.
 echo Formatting para partition...
 echo If the device rebooted, please power it off again, then reconnect.
-call :flash_retry "para format" "antumbra -c ft para --da %DA_FILE% -p %PL_FILE%"
+call :flash_retry "para format" "antumbra ft para --da %DA_FILE% -p %PL_FILE%"
 if errorlevel 1 goto :error_exit
 
 call :cleanup_drivers
